@@ -5,6 +5,7 @@ on:
     branches: [main]
 
 jobs:
+
   check:
     runs-on: ubuntu-latest
     steps:
@@ -15,5 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - name: Generate Next.js types
+        run: npx next typegen
       - run: npm run typecheck
       - run: npm test
