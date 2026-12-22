@@ -1,7 +1,7 @@
 import { monthlyCost, type Workload } from "./cost";
 import type { ModelEntry, Requirement, TaskType } from "./models";
 
-const MAX_TIER_ALLOWED: Record<Requirement, 1 | 2 | 3> = {
+  export const MAX_TIER_ALLOWED: Record<Requirement, 1 | 2 | 3> = {
   must_stay_frontier: 1,
   good_enough: 2,
   cheapest_that_works: 3,

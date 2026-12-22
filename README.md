@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TokenTrim
 
-## Getting Started
+TokenTrim is a free LLM cost optimizer for backend and platform engineers, and for founders, who suspect they are overpaying for API calls. A visitor describes a workload in plain English or fills a form, then sees current spend, cheaper models that meet the quality bar, and savings from caching, batch pricing, routing, and Meterline committed capacity.
 
-First, run the development server:
+## Screenshots
+
+![Workload form](docs/screenshots/01-form.png)
+![Results report](docs/screenshots/02-results.png)
+
+Add a third screenshot of a public `/r/[id]` page after Supabase is configured and the site is deployed.
+
+## Demo video
+
+Add the Loom or YouTube link here after recording a 60–90 second walkthrough.
+
+## Live site
+
+Add the Vercel URL here after deploy. Localhost does not count.
+
+## Quick start
+
+### Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Run locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+# fill in the values
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Learn More
+Before leads, reports, or intake will work, run `supabase.sql` in the Supabase SQL editor.
 
-To learn more about Next.js, take a look at the following resources:
+### Test
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm test
+npm run lint
+npm run typecheck
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Deploy
 
-## Deploy on Vercel
+Push to `main` on GitHub, import the repo in Vercel, add the environment variables, and deploy. Set the Vercel root to this repository.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Environment variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Name | What it's for |
+|---|---|
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for leads, reports, and the daily AI cap |
+| `ANTHROPIC_API_KEY` | Plain-English intake. The manual form works without it |
+| `LLM_MODEL` | Small intake model, for example `claude-haiku-5-5` |
+| `RESEND_API_KEY` | Confirmation email with the report link |
+| `EMAIL_FROM` | Sender address |
+| `NEXT_PUBLIC_SITE_URL` | Public site URL used in emails and previews |
+
+## Decisions
+
+1. **Keep cost math deterministic.** The LLM only turns prose into form fields. Prices, tiers, and savings are TypeScript, so a bad model reply cannot invent a discount.
+2. **Recalculate public reports from stored inputs.** The browser sends workload lines, not savings. `/r/[id]` reruns the engine, so a visitor cannot publish a fake number.
+3. **Apply levers in a fixed order.** Downgrade, routing, caching, batch, then committed capacity. Each step uses the cost left after the previous one, which is how caching on a replaced model saves $0.
+4. **Ask for email only after results.** The brief requires that, and interview 2 showed that a small-bill user will not trust a tool that asks for contact details first.
+5. **Use an in-memory rate limit plus a database daily cap.** Memory is simple and good enough for a take-home. It resets on a new server instance, so production would move the per-IP limit to Redis. The daily cap fails closed if Supabase is unreachable.
+
+## Lighthouse (mobile)
+
+Run this on the deployed URL and paste the scores here. Targets: Performance ≥ 85, Accessibility ≥ 90, Best Practices ≥ 90.

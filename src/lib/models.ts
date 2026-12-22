@@ -32,22 +32,9 @@ export type ModelEntry = Price & {
 };
 
 
-// Fill this with your 18 models. Every number must match PRICING_SOURCES.md.
+// Every number must match PRICING_SOURCES.md.
 export const MODELS: ModelEntry[] = [
-  // Example shape only. Replace with real values from PRICING_SOURCES.md.
-  // {
-  //   id: "openai/example-mini",
-  //   name: "Example Mini",
-  //   provider: "OpenAI",
-  //   inputPerMillion: 0.0,
-  //   outputPerMillion: 0.0,
-  //   cacheReadPerMillion: 0.0,
-  //   cacheWritePerMillion: null,
-  //   batchDiscount: 0.5,
-  //   tier: { classification: 2, summarisation: 2, chat: 2, code: 3, rag: 2, agentic: 3 },
-  //   source: "https://...",
-  // },
-  // --- OpenAI (https://openai.com) ---
+  // --- OpenAI ---
   {
     id: "openai/gpt-6.3-astra",
     name: "GPT-6.3 Astra",
@@ -58,7 +45,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 10.0,
     batchDiscount: 0.5,
     tier: { classification: 1, summarisation: 1, chat: 1, code: 1, rag: 1, agentic: 1 },
-    source: "https://openai.com",
+    source: "https://developers.openai.com/api/docs/pricing",
   },
   {
     id: "openai/gpt-6.2-sol",
@@ -70,7 +57,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 2.5,
     batchDiscount: 0.5,
     tier: { classification: 2, summarisation: 2, chat: 2, code: 2, rag: 2, agentic: 2 },
-    source: "https://openai.com",
+    source: "https://developers.openai.com/api/docs/pricing",
   },
   {
     id: "openai/gpt-6-luna",
@@ -82,7 +69,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0.125,
     batchDiscount: 0.5,
     tier: { classification: 3, summarisation: 3, chat: 3, code: 3, rag: 3, agentic: 3 },
-    source: "https://openai.com",
+    source: "https://developers.openai.com/api/docs/pricing",
   },
 
   // --- Anthropic (https://claude.com) ---
@@ -96,11 +83,11 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 10.0,
     batchDiscount: 0.5,
     tier: { classification: 1, summarisation: 1, chat: 1, code: 1, rag: 1, agentic: 1 },
-    source: "https://claude.com",
+    source: "https://platform.claude.com/docs/en/about-claude/pricing",
   },
   {
-    id: "anthropic/claude-sonnet-5-5",
-    name: "Claude Sonnet 5.5",
+    id: "anthropic/claude-sonnet-5-6",
+    name: "Claude Sonnet 5.6",
     provider: "Anthropic",
     inputPerMillion: 2.0,
     outputPerMillion: 10.0,
@@ -108,7 +95,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 2.5,
     batchDiscount: 0.5,
     tier: { classification: 2, summarisation: 2, chat: 2, code: 2, rag: 2, agentic: 2 },
-    source: "https://claude.com",
+    source: "https://platform.claude.com/docs/en/about-claude/pricing",
   },
   {
     id: "anthropic/claude-haiku-5-5",
@@ -120,7 +107,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0.125,
     batchDiscount: 0.5,
     tier: { classification: 3, summarisation: 3, chat: 3, code: 3, rag: 3, agentic: 3 },
-    source: "https://claude.com",
+    source: "https://platform.claude.com/docs/en/about-claude/pricing",
   },
 
   // --- Google (Gemini) (https://ai.google.dev/gemini-api/docs/pricing) ---
@@ -134,7 +121,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0,
     batchDiscount: 0.5,
     tier: { classification: 1, summarisation: 1, chat: 1, code: 1, rag: 1, agentic: 1 },
-    source: "https://ai.google.dev/gemini-api/docs/pricing",
+    source: "https://aistudio.google.com/docs/pricing",
   },
   {
     id: "google/gemini-3.8-flash",
@@ -146,7 +133,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0,
     batchDiscount: 0.5,
     tier: { classification: 2, summarisation: 2, chat: 2, code: 2, rag: 2, agentic: 2 },
-    source: "https://ai.google.dev/gemini-api/docs/pricing",
+    source: "https://aistudio.google.com/docs/pricing",
   },
   {
     id: "google/gemini-3.1-flash-lite",
@@ -158,7 +145,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0,
     batchDiscount: 0.5,
     tier: { classification: 3, summarisation: 3, chat: 3, code: 3, rag: 3, agentic: 3 },
-    source: "https://ai.google.dev/gemini-api/docs/pricing",
+    source: "https://aistudio.google.com/docs/pricing",
   },
 
   // --- Mistral (https://mistral.ai) ---
@@ -172,7 +159,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0,
     batchDiscount: 0.5,
     tier: { classification: 2, summarisation: 2, chat: 2, code: 2, rag: 2, agentic: 2 },
-    source: "https://mistral.ai",
+    source: "https://docs.mistral.ai/inference/pricing",
   },
   {
     id: "mistral/mistral-5-flash",
@@ -184,7 +171,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0,
     batchDiscount: 0.5,
     tier: { classification: 3, summarisation: 3, chat: 3, code: 3, rag: 3, agentic: 3 },
-    source: "https://mistral.ai",
+    source: "https://docs.mistral.ai/inference/pricing",
   },
   {
     id: "mistral/ministral-3-3b",
@@ -196,7 +183,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: null,
     batchDiscount: 0.5,
     tier: { classification: 3, summarisation: 3, chat: 3, code: 3, rag: 3, agentic: 3 },
-    source: "https://mistral.ai",
+    source: "https://docs.mistral.ai/inference/pricing",
   },
 
   // --- DeepSeek (https://deepseek.com) ---
@@ -210,7 +197,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0,
     batchDiscount: 0,
     tier: { classification: 2, summarisation: 2, chat: 2, code: 2, rag: 2, agentic: 2 },
-    source: "https://deepseek.com",
+    source: "https://api-docs.deepseek.com/quick_start/pricing/",
   },
   {
     id: "deepseek/deepseek-flash",
@@ -222,22 +209,9 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0,
     batchDiscount: 0,
     tier: { classification: 3, summarisation: 3, chat: 3, code: 3, rag: 3, agentic: 3 },
-    source: "https://deepseek.com",
+    source: "https://api-docs.deepseek.com/quick_start/pricing/",
   },
-  {
-    id: "deepseek/deepseek-v4-flash-base",
-    name: "DeepSeek V4 Flash Base",
-    provider: "DeepSeek",
-    inputPerMillion: 0.14,
-    outputPerMillion: 0.28,
-    cacheReadPerMillion: null,
-    cacheWritePerMillion: null,
-    batchDiscount: 0,
-    tier: { classification: 3, summarisation: 3, chat: 3, code: 3, rag: 3, agentic: 3 },
-    source: "https://deepseek.com",
-  },
-
-  // --- Together AI (https://together.ai) ---
+  // --- Together AI (https://www.together.ai/pricing) ---
   {
     id: "together/qwen4-max",
     name: "Qwen4-Max",
@@ -248,7 +222,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: 0,
     batchDiscount: 0,
     tier: { classification: 2, summarisation: 2, chat: 2, code: 2, rag: 2, agentic: 2 },
-    source: "https://together.ai",
+    source: "https://www.together.ai/pricing",
   },
   {
     id: "together/qwen3.7-plus",
@@ -260,7 +234,7 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: null,
     batchDiscount: 0,
     tier: { classification: 3, summarisation: 3, chat: 3, code: 3, rag: 3, agentic: 3 },
-    source: "https://together.ai",
+    source: "https://www.together.ai/pricing",
   },
   {
     id: "together/qwen3.5-9b",
@@ -272,6 +246,6 @@ export const MODELS: ModelEntry[] = [
     cacheWritePerMillion: null,
     batchDiscount: 0,
     tier: { classification: 3, summarisation: 3, chat: 3, code: 3, rag: 3, agentic: 3 },
-    source: "https://together.ai",
+    source: "https://www.together.ai/pricing",
   },
 ];
