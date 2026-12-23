@@ -26,6 +26,10 @@ export async function POST(req: Request) {
     .single();
 
   if (error || !data) {
+    console.error("[api/report] Report insert failed", {
+      code: error?.code,
+      message: error?.message ?? "No report row returned",
+    });
     return NextResponse.json({ error: "save_failed" }, { status: 500 });
   }
   return NextResponse.json({ id: data.id }, { status: 201 });

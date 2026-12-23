@@ -11,8 +11,10 @@ async function createReport(): Promise<string> {
     headers: { "content-type": "application/json" },
     body: raw,
   });
-  if (!res.ok) throw new Error("report_failed");
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error === "not_configured" ? "report_not_configured" : "report_failed");
+  }
   return data.id as string;
 }
 
@@ -40,9 +42,13 @@ export default function SharePanel({ verdict }: { verdict: Verdict }) {
       await ensureReport();
       setStatus("idle");
       setMessage("Your shareable link is ready. Email and company name are not shown on the public page.");
-    } catch {
+    } catch (error) {
       setStatus("error");
-      setMessage("We couldn't create the link. Please try again.");
+      setMessage(
+        error instanceof Error && error.message === "report_not_configured"
+          ? "Shareable links aren't configured right now. Please try again later."
+          : "We couldn't create the link. Check the Supabase report setup and try again.",
+      );
     }
   }
 

@@ -54,7 +54,7 @@ Push to `main` on GitHub, import the repo in Vercel, add the environment variabl
 | Name | What it's for |
 |---|---|
 | `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for leads, reports, and the daily AI cap |
+| `SUPABASE_SERVICE_ROLE_KEY` | Active server-only Supabase secret/service-role key from the same project as `SUPABASE_URL`; used for leads, reports, and the daily AI cap |
 | `ANTHROPIC_API_KEY` | Plain-English intake. The manual form works without it |
 | `LLM_MODEL` | Small intake model, for example `claude-haiku-5-5` |
 | `RESEND_API_KEY` | Confirmation email with the report link |

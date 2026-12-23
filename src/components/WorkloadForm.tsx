@@ -214,8 +214,8 @@ export default function WorkloadForm() {
 
         {errors.length > 0 && (
           <ul role="alert" className="list-disc rounded-xl bg-red-50 p-3 text-red-700">
-            {errors.map((err) => (
-              <li key={err}>{err}</li>
+            {errors.map((err, index) => (
+              <li key={`${index}:${err}`}>{err}</li>
             ))}
           </ul>
         )}

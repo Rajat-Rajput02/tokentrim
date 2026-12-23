@@ -38,6 +38,11 @@ export async function POST(req: Request) {
     intent: parsed.data.intent ?? "save_report",
   });
   if (error) {
+    console.error("Lead insert failed:", error);
+    return NextResponse.json({ error: "Could not save. Please try again." }, { status: 500 });
+  }
+
+  if (error) {
     return NextResponse.json({ error: "Could not save. Please try again." }, { status: 500 });
   }
 
