@@ -15,6 +15,14 @@ import {
 
 const INFERRED_KEY = "tokentrim:inferred";
 
+const FIELD_LABELS: Record<string, string> = {
+  requestsPerMonth: "Requests per month",
+  inputTokensPerRequest: "Average input tokens per request",
+  outputTokensPerRequest: "Average output tokens per request",
+  prefixPercent: "Share of input that repeats",
+  batchPercent: "Share of requests that can wait 24h",
+};
+
 function newLine(id?: string): LineForm {
   return {
     id: id ?? crypto.randomUUID(),
@@ -84,7 +92,15 @@ export default function WorkloadForm() {
     e.preventDefault();
     const result = formSchema.safeParse({ lines });
     if (!result.success) {
-      setErrors(result.error.issues.map((i) => `Workload ${Number(i.path[1]) + 1}: ${i.message}`));
+      setErrors(
+        result.error.issues.map((issue) => {
+          const lineNumber =
+            typeof issue.path[1] === "number" ? `Workload ${issue.path[1] + 1}` : "";
+          const fieldLabel =
+            typeof issue.path[2] === "string" ? FIELD_LABELS[issue.path[2]] : undefined;
+          return [lineNumber, fieldLabel, issue.message].filter(Boolean).join(": ");
+        }),
+      );
       return;
     }
     setErrors([]);

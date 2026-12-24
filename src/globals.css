@@ -27,3 +27,19 @@ body {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+button:not(:disabled) {
+  touch-action: manipulation;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+  filter: brightness(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled) {
+    transition: none;
+  }
+}

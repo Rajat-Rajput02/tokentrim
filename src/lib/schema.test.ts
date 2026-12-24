@@ -32,6 +32,50 @@ describe("form validation", () => {
     }
   });
 
+  it("reports blank numeric fields without exposing NaN validation errors", () => {
+    const result = formSchema.safeParse({
+      lines: [
+        {
+          ...validLine,
+          requestsPerMonth: Number.NaN,
+          inputTokensPerRequest: Number.NaN,
+          outputTokensPerRequest: Number.NaN,
+          prefixPercent: Number.NaN,
+          batchPercent: Number.NaN,
+        },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.map((issue) => issue.message)).toEqual([
+        "Enter a number.",
+        "Enter a number.",
+        "Enter a number.",
+        "Enter a number.",
+        "Enter a number.",
+      ]);
+      expect(result.error.issues.some((issue) => issue.message.includes("NaN"))).toBe(false);
+    }
+  });
+
+  it("accepts zero requests and zero percentages when token counts are valid", () => {
+    const result = formSchema.safeParse({
+      lines: [
+        {
+          ...validLine,
+          requestsPerMonth: 0,
+          inputTokensPerRequest: 1,
+          outputTokensPerRequest: 1,
+          prefixPercent: 0,
+          batchPercent: 0,
+        },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+  });
+
 
   it("rejects an empty list of workload lines", () => {
     expect(formSchema.safeParse({ lines: [] }).success).toBe(false);

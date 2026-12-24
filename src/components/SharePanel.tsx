@@ -26,6 +26,8 @@ export default function SharePanel({ verdict }: { verdict: Verdict }) {
   const [role, setRole] = useState("");
   const [spendBand, setSpendBand] = useState("");
   const [status, setStatus] = useState<"idle" | "busy" | "saved" | "error">("idle");
+  const [shareReady, setShareReady] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState<"idle" | "copied" | "error">("idle");
   const [message, setMessage] = useState("");
 
   async function ensureReport(): Promise<string> {
@@ -40,6 +42,7 @@ export default function SharePanel({ verdict }: { verdict: Verdict }) {
     setStatus("busy");
     try {
       await ensureReport();
+      setShareReady(true);
       setStatus("idle");
       setMessage("Your shareable link is ready. Email and company name are not shown on the public page.");
     } catch (error) {
@@ -54,8 +57,12 @@ export default function SharePanel({ verdict }: { verdict: Verdict }) {
 
   async function copyLink() {
     if (!link) return;
-    await navigator.clipboard.writeText(link);
-    setMessage("Link copied.");
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopyFeedback("copied");
+    } catch {
+      setCopyFeedback("error");
+    }
   }
 
   async function onSave(e: React.FormEvent<HTMLFormElement>) {
@@ -109,20 +116,42 @@ export default function SharePanel({ verdict }: { verdict: Verdict }) {
             type="button"
             onClick={onShare}
             disabled={status === "busy"}
-            className="rounded-full border border-[var(--ink)] px-4 py-2 text-sm disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              shareReady ? "bg-[var(--accent)] text-[var(--ink)]" : "border border-[var(--ink)]"
+            }`}
           >
-            Create shareable link
+            {shareReady && <CheckIcon />}
+            {shareReady ? "Link ready" : "Create shareable link"}
           </button>
           {link && (
             <button
               type="button"
               onClick={copyLink}
-              className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-white focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                copyFeedback === "copied"
+                  ? "bg-[var(--accent)] text-[var(--ink)]"
+                  : "bg-[var(--ink)] text-white"
+              }`}
             >
-              Copy link
+              {copyFeedback === "copied" && <CheckIcon />}
+              {copyFeedback === "copied"
+                ? "Copied!"
+                : copyFeedback === "error"
+                  ? "Try again"
+                  : "Copy link"}
             </button>
           )}
         </div>
+        {copyFeedback !== "idle" && (
+          <p
+            role="status"
+            className={`text-sm ${copyFeedback === "error" ? "text-red-700" : "text-[var(--ink)]"}`}
+          >
+            {copyFeedback === "copied"
+              ? "Link copied to clipboard."
+              : "Couldn't copy automatically. Select and copy the link above."}
+          </p>
+        )}
         {link && (
           <p className="break-all text-sm">
             Link:{" "}
@@ -190,9 +219,14 @@ export default function SharePanel({ verdict }: { verdict: Verdict }) {
         <button
           type="submit"
           disabled={status === "busy"}
-          className="w-full rounded-full bg-[var(--accent)] p-3 font-medium text-[var(--ink)] disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[var(--ink)]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] p-3 font-medium text-[var(--ink)] disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[var(--ink)]"
         >
-          {verdict === "efficient" ? "Notify me when prices drop" : "Email me this report"}
+          {status === "saved" && <CheckIcon />}
+          {status === "saved"
+            ? "Saved"
+            : verdict === "efficient"
+              ? "Notify me when prices drop"
+              : "Email me this report"}
         </button>
       </form>
 
@@ -202,5 +236,20 @@ export default function SharePanel({ verdict }: { verdict: Verdict }) {
         </p>
       )}
     </section>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-4 shrink-0"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path d="m4 10 4 4 8-8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
