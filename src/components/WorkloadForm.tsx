@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import IntakeBox from "./IntakeBox";
+import { saveResultsWorkload } from "@/app/results/actions";
 import { MODELS } from "@/lib/models";
 import { REQUIREMENT_LABELS, TASK_LABELS } from "@/lib/format";
 import {
@@ -45,6 +46,7 @@ export default function WorkloadForm() {
   const [inferred, setInferred] = useState<Record<string, string[]>>({});
   const [loaded, setLoaded] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
   const isInferred = (lineId: string, field: string) => inferred[lineId]?.includes(field) ?? false;
 
@@ -88,7 +90,7 @@ export default function WorkloadForm() {
     }));
   }
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const result = formSchema.safeParse({ lines });
     if (!result.success) {
@@ -104,7 +106,23 @@ export default function WorkloadForm() {
       return;
     }
     setErrors([]);
-    router.push("/results");
+    setSubmitting(true);
+    try {
+      const saveResult = await saveResultsWorkload(result.data);
+      if (saveResult !== "saved") {
+        setErrors([
+          saveResult === "too_large"
+            ? "This report is too large to prepare. Remove a workload and try again."
+            : "Your report could not be validated. Review the workload details and try again.",
+        ]);
+        return;
+      }
+      router.push("/results");
+    } catch {
+      setErrors(["Your report could not be prepared. Please try again."]);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -238,9 +256,10 @@ export default function WorkloadForm() {
 
         <button
           type="submit"
+          disabled={submitting}
           className="w-full rounded-full bg-[var(--ink)] p-3 font-medium text-white focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          See my savings
+          {submitting ? "Preparing your report…" : "See my savings"}
         </button>
       </form>
     </div>

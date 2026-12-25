@@ -72,3 +72,7 @@ Push to `main` on GitHub, import the repo in Vercel, add the environment variabl
 ## Lighthouse (mobile)
 
 Run this on the deployed URL and paste the scores here. Targets: Performance ≥ 85, Accessibility ≥ 90, Best Practices ≥ 90.
+
+
+### Email Configuration Note
+This project uses Resend's sandbox sender (`EMAIL_FROM=onboarding@resend.dev`) for testing without a custom domain. In sandbox mode, Resend restricts delivery to the verified Resend account owner's email address. To test email delivery locally, replace `RESEND_API_KEY` with your own free key from resend.com and send to your Resend signup email.
