@@ -1,78 +1,73 @@
 # TokenTrim
 
-TokenTrim is a free LLM cost optimizer for backend and platform engineers, and for founders, who suspect they are overpaying for API calls. A visitor describes a workload in plain English or fills a form, then sees current spend, cheaper models that meet the quality bar, and savings from caching, batch pricing, routing, and Meterline committed capacity.
+TokenTrim is a free LLM cost optimizer for backend and platform engineers who suspect their production API workloads are more expensive than they need to be. It turns a plain-English or manually entered workload into a deterministic comparison of model downgrade, prompt caching, batch pricing, routing, and Meterline committed capacity.
 
 ## Screenshots
 
-![Workload form](docs/screenshots/01-form.png)
-![Results report](docs/screenshots/02-results.png)
+![TokenTrim workload form](screenshots/01-form.png)
+![TokenTrim results report](screenshots/02-results.png)
+![TokenTrim public savings report](screenshots/03-public-report.png)
 
-Add a third screenshot of a public `/r/[id]` page after Supabase is configured and the site is deployed.
+The public report screenshot uses an illustrative workload and contains no personal details.
 
 ## Demo video
 
-Add the Loom or YouTube link here after recording a 60–90 second walkthrough.
+A 60-90 second demo video has not been recorded yet. Add its public Loom or YouTube URL here before submitting.
 
-## Live site
+## Live deployment
 
-Add the Vercel URL here after deploy. Localhost does not count.
+[https://tokentrim-128m.vercel.app](https://tokentrim-128m.vercel.app)
 
 ## Quick start
 
-### Install
+### Install and run locally
 
-```bash
+```powershell
 npm install
-```
-
-### Run locally
-
-```bash
-cp .env.example .env.local
-# fill in the values
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Add values for the services you want to use to `.env.local`. Run `supabase.sql` in the Supabase SQL editor before testing intake, saved reports, or lead capture. Manual workload entry and cost calculations do not need an LLM key.
 
-Before leads, reports, or intake will work, run `supabase.sql` in the Supabase SQL editor.
+### Validate
 
-### Test
-
-```bash
+```powershell
 npm test
 npm run lint
+npx next typegen
 npm run typecheck
+npm run build
 ```
 
 ### Deploy
 
-Push to `main` on GitHub, import the repo in Vercel, add the environment variables, and deploy. Set the Vercel root to this repository.
+The app is deployed at [tokentrim-128m.vercel.app](https://tokentrim-128m.vercel.app). To deploy your own copy, import the repository into Vercel, set the project root to this app repository, configure the environment variables, and deploy from `main`.
 
 ### Environment variables
 
-| Name | What it's for |
-|---|---|
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Active server-only Supabase secret/service-role key from the same project as `SUPABASE_URL`; used for leads, reports, and the daily AI cap |
-| `ANTHROPIC_API_KEY` | Plain-English intake. The manual form works without it |
-| `LLM_MODEL` | Small intake model, for example `claude-haiku-5-5` |
-| `RESEND_API_KEY` | Confirmation email with the report link |
-| `EMAIL_FROM` | Sender address |
-| `NEXT_PUBLIC_SITE_URL` | Public site URL used in emails and previews |
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_URL` | Supabase project URL; required for intake quota, reports, and leads |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase key for the same project; never expose it in the client |
+| `ANTHROPIC_API_KEY` | Optional server-side key for plain-English intake |
+| `LLM_MODEL` | Intake model ID; keep this on the documented low-cost model, `claude-haiku-5-5` |
+| `RESEND_API_KEY` | Optional Resend key for transactional email |
+| `EMAIL_FROM` | Verified Resend sender address; sandbox sender has delivery restrictions |
+| `NEXT_PUBLIC_SITE_URL` | Public origin used in report emails and social previews |
 
 ## Decisions
 
-1. **Keep cost math deterministic.** The LLM only turns prose into form fields. Prices, tiers, and savings are TypeScript, so a bad model reply cannot invent a discount.
-2. **Recalculate public reports from stored inputs.** The browser sends workload lines, not savings. `/r/[id]` reruns the engine, so a visitor cannot publish a fake number.
-3. **Apply levers in a fixed order.** Downgrade, routing, caching, batch, then committed capacity. Each step uses the cost left after the previous one, which is how caching on a replaced model saves $0.
-4. **Ask for email only after results.** The brief requires that, and interview 2 showed that a small-bill user will not trust a tool that asks for contact details first.
-5. **Use an in-memory rate limit plus a database daily cap.** Memory is simple and good enough for a take-home. It resets on a new server instance, so production would move the per-IP limit to Redis. The daily cap fails closed if Supabase is unreachable.
+1. **Keep cost math deterministic.** The LLM only extracts candidate form fields. Prices, tier selection, and savings are calculated in TypeScript so an LLM response cannot invent savings.
+2. **Recalculate public reports from stored inputs.** The report API stores validated workload lines, not browser-supplied totals. Public pages run the cost engine again and do not expose email or company details.
+3. **Apply savings levers in a fixed order.** Downgrade, routing, caching, batch, then committed capacity. Each lever uses the remaining cost, avoiding double-counting savings on traffic or models already changed.
+4. **Ask for email after the result.** Visitors can use the calculator without an account. The email form appears on the follow-up share page, after the report has been calculated.
+5. **Use an in-memory per-IP limiter and a database daily cap.** The intake endpoint limits request length and rate, and Supabase caps calls at 500 per UTC day. The documented $0.31 estimate assumes the configured Haiku model; a provider-side spend limit still needs to be configured and verified before accepting public traffic. In-memory limits do not coordinate across serverless instances.
 
 ## Lighthouse (mobile)
 
-Run this on the deployed URL and paste the scores here. Targets: Performance ≥ 85, Accessibility ≥ 90, Best Practices ≥ 90.
+Not measured yet. The assignment targets are Performance >= 85, Accessibility >= 90, and Best Practices >= 90. Record the Lighthouse scores from the deployed URL before submission.
 
+## Email testing note
 
-### Email Configuration Note
-This project uses Resend's sandbox sender (`EMAIL_FROM=onboarding@resend.dev`) for testing without a custom domain. In sandbox mode, Resend restricts delivery to the verified Resend account owner's email address. To test email delivery locally, replace `RESEND_API_KEY` with your own free key from resend.com and send to your Resend signup email.
+`onboarding@resend.dev` is a sandbox sender. Resend restricts sandbox delivery to the verified account owner's address. Use a verified sender domain for normal delivery.
