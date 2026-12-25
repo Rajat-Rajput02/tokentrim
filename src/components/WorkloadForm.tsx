@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import IntakeBox from "./IntakeBox";
 import { saveResultsWorkload } from "@/app/results/actions";
-import { MODELS } from "@/lib/models";
 import { REQUIREMENT_LABELS, TASK_LABELS } from "@/lib/format";
 import {
   REQUIREMENTS,
@@ -15,6 +13,13 @@ import {
 } from "@/lib/schema";
 
 const INFERRED_KEY = "tokentrim:inferred";
+const IntakeBox = lazy(() => import("./IntakeBox"));
+
+type ModelOption = {
+  id: string;
+  name: string;
+  provider: string;
+};
 
 const FIELD_LABELS: Record<string, string> = {
   requestsPerMonth: "Requests per month",
@@ -24,10 +29,10 @@ const FIELD_LABELS: Record<string, string> = {
   batchPercent: "Share of requests that can wait 24h",
 };
 
-function newLine(id?: string): LineForm {
+function newLine(defaultModelId: string, id?: string): LineForm {
   return {
     id: id ?? crypto.randomUUID(),
-    modelId: MODELS[0]?.id ?? "",
+    modelId: defaultModelId,
     task: "chat",
     requirement: "good_enough",
     requestsPerMonth: Number.NaN,
@@ -40,13 +45,20 @@ function newLine(id?: string): LineForm {
 
 const toNumber = (v: string) => (v === "" ? NaN : Number(v));
 
-export default function WorkloadForm() {
+export default function WorkloadForm({
+  models,
+  defaultModelId,
+}: {
+  models: ModelOption[];
+  defaultModelId: string;
+}) {
   const router = useRouter();
-  const [lines, setLines] = useState<LineForm[]>(() => [newLine("line-1")]);
+  const [lines, setLines] = useState<LineForm[]>(() => [newLine(defaultModelId, "line-1")]);
   const [inferred, setInferred] = useState<Record<string, string[]>>({});
   const [loaded, setLoaded] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [showIntake, setShowIntake] = useState(false);
 
   const isInferred = (lineId: string, field: string) => inferred[lineId]?.includes(field) ?? false;
 
@@ -127,12 +139,27 @@ export default function WorkloadForm() {
 
   return (
     <div>
-      <IntakeBox
-        onResult={(newLines, inf) => {
-          setLines(newLines);
-          setInferred(inf);
+      <details
+        className="mb-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5"
+        onToggle={(event) => {
+          if (event.currentTarget.open) setShowIntake(true);
         }}
-      />
+      >
+        <summary className="cursor-pointer font-semibold">
+          Describe your workload in your own words
+        </summary>
+        {showIntake && (
+          <Suspense fallback={<p role="status" className="mt-4 text-sm">Loading workload reader…</p>}>
+            <IntakeBox
+              defaultModelId={defaultModelId}
+              onResult={(newLines, inf) => {
+                setLines(newLines);
+                setInferred(inf);
+              }}
+            />
+          </Suspense>
+        )}
+      </details>
 
       <form onSubmit={onSubmit} className="space-y-8">
         {lines.map((line, i) => (
@@ -149,7 +176,7 @@ export default function WorkloadForm() {
                 value={line.modelId}
                 onChange={(e) => update(i, { modelId: e.target.value })}
               >
-                {MODELS.map((m) => (
+                {models.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.provider}: {m.name}
                   </option>
@@ -240,7 +267,7 @@ export default function WorkloadForm() {
           <button
             type="button"
             className="rounded-full border border-[var(--ink)] px-4 py-2 text-sm focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-            onClick={() => setLines((prev) => [...prev, newLine()])}
+            onClick={() => setLines((prev) => [...prev, newLine(defaultModelId)])}
           >
             + Add another workload
           </button>

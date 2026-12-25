@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { MODELS } from "@/lib/models";
 import type { IntakeLine } from "@/lib/intake-schema";
 import type { LineForm } from "@/lib/schema";
 
 type Props = {
+  defaultModelId: string;
   onResult: (lines: LineForm[], inferred: Record<string, string[]>) => void;
 };
 
@@ -17,7 +17,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   not_configured: "Plain-English intake is turned off right now. Please fill in the form below.",
 };
 
-export default function IntakeBox({ onResult }: Props) {
+export default function IntakeBox({ defaultModelId, onResult }: Props) {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -39,7 +39,7 @@ export default function IntakeBox({ onResult }: Props) {
 
       const lines: LineForm[] = (data.lines as IntakeLine[]).map((l) => ({
         id: crypto.randomUUID(),
-        modelId: l.modelId ?? MODELS[0]?.id ?? "",
+        modelId: l.modelId ?? defaultModelId,
         task: l.task,
         requirement: l.requirement,
         requestsPerMonth: l.requestsPerMonth,
@@ -64,10 +64,7 @@ export default function IntakeBox({ onResult }: Props) {
   }
 
   return (
-    <section aria-labelledby="intake-heading" className="mb-8 space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5">
-      <h2 id="intake-heading" className="text-lg font-semibold">
-        Describe your workload in your own words
-      </h2>
+    <section aria-label="Describe your workload in your own words" className="mt-4 space-y-3">
       <p className="text-sm text-[var(--muted)]">
         Example: “We run a support bot on GPT-6.3 Astra, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.”
       </p>
