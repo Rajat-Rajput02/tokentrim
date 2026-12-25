@@ -1,7 +1,5 @@
 import { cookies } from "next/headers";
-import Link from "next/link";
 import ResultsContent from "@/components/ResultsContent";
-import ResultsView from "@/components/ResultsView";
 import { analyzeWorkload, formToLines } from "@/lib/analyze";
 import { MODELS } from "@/lib/models";
 import { formSchema } from "@/lib/schema";
@@ -33,21 +31,19 @@ export default async function ResultsPage() {
     return <MissingWorkload />;
   }
 
-  return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
-      <ResultsView />
-    </main>
-  );
+  return <MissingWorkload />;
 }
 
 function MissingWorkload() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
       <p>
-        No valid workload found.{" "}
-        <Link className="underline" href="/">
-          Fill in the form first
-        </Link>
+        No report found. Your saved workload details remain on this device.{" "}
+        {/* Native navigation keeps the server-only results route free of the Next.js router bundle. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a className="underline" href="/">
+          Return to the form to review them and generate your report
+        </a>
         .
       </p>
     </main>

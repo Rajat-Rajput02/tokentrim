@@ -1,4 +1,3 @@
-import SharePanel from "./SharePanel";
 import { verdictFor, type Verdict } from "@/lib/analyze";
 import type { Lever } from "@/lib/engine";
 import { money, TASK_LABELS } from "@/lib/format";
@@ -115,7 +114,18 @@ export default function ResultsContent({ analysis }: { analysis: Analysis }) {
         ))}
       </section>
 
-      <SharePanel verdict={verdict} />
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-5">
+        <h2 className="text-xl font-semibold">Share this report</h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          Create a shareable link or save this report by email.
+        </p>
+        <a
+          href="/results/share"
+          className="mt-4 inline-flex rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-white"
+        >
+          Share or email this report
+        </a>
+      </section>
     </div>
   );
 }
