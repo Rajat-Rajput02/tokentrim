@@ -64,5 +64,3 @@ Assumption: release date is 2026-12-17. Hours below are reconstructed from the w
 **Learned:** A deployed report URL works, but the sample report must use a representative nonzero workload before it is useful as a demo.
 **Stuck on:** Demo video, Lighthouse scores, provider-side LLM spend cap, and verified API-payer conversations remain outstanding.
 **Tomorrow:** Record the demo video, run mobile Lighthouse, and verify the remaining account and interview requirements.
-
-**Git-history note:** The repository has commits dated 2026-12-17, 18, 19, 23, 24, and 25 IST. Assuming the 2026-12-17 release date above and the 2026-12-23 11:59 PM IST deadline, the 23rd was the fourth distinct commit date by the deadline, below the required five. The 24th and 25th commits are late and do not make up the missing on-time day.

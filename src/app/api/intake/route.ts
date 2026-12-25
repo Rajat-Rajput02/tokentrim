@@ -34,7 +34,11 @@ export async function POST(req: Request) {
     p_day: today,
     p_limit: DAILY_CALL_LIMIT,
   });
-  if (capError || !allowed) return fail("daily_cap", 429);
+  if (capError) {
+    console.error("Intake daily usage check failed:", capError.message);
+    return fail("usage_check_failed", 503);
+  }
+  if (!allowed) return fail("daily_cap", 429);
 
   let raw: string;
   try {

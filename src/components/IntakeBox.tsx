@@ -11,7 +11,8 @@ type Props = {
 
 const ERROR_MESSAGES: Record<string, string> = {
   rate_limited: "You've tried a few times in the last minute. Wait a moment, or fill in the form below.",
-  daily_cap: "Our free AI reader is busy today. Please fill in the form below.",
+  daily_cap: "The free AI reader has reached its daily limit. It resets at midnight UTC; try again then, or fill in the form below.",
+  usage_check_failed: "The AI reader is temporarily unavailable because its daily limit could not be checked. Please try again later, or fill in the form below.",
   too_long: "Please keep your description under 2,000 characters.",
   empty: "Describe your workload first, or fill in the form below.",
   not_configured: "Plain-English intake is turned off right now. Please fill in the form below.",

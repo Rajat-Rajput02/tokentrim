@@ -12,7 +12,7 @@ The public report screenshot uses an illustrative workload and contains no perso
 
 ## Demo video
 
-A 60-90 second demo video has not been recorded yet. Add its public Loom or YouTube URL here before submitting.
+https://drive.google.com/file/d/1resFTHQbgxqeJ7RFTB8PuwXw8yQ5MTc6/view?usp=sharing
 
 ## Live deployment
 
@@ -66,7 +66,7 @@ The app is deployed at [tokentrim-128m.vercel.app](https://tokentrim-128m.vercel
 
 ## Lighthouse (mobile)
 
-Not measured yet. The assignment targets are Performance >= 85, Accessibility >= 90, and Best Practices >= 90. Record the Lighthouse scores from the deployed URL before submission.
+https://drive.google.com/file/d/1L-0rz7GKaOecKdMPYQ7xl5Kn2sPfxubo/view?usp=sharing
 
 ## Email testing note
 
